@@ -12,7 +12,8 @@ jobs:
           sudo apt-get update && sudo apt-get install -y unzip python3 python-is-python3 git curl jq libelf-dev zlib1g-dev libgmp-dev libssl-dev
           ZIPFILE=$(find . -maxdepth 3 -name "*.zip" | head -n 1)
           if [ -n "$ZIPFILE" ]; then unzip -o "$ZIPFILE"; fi
-          URL=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/ps3dev/ps3dev/releases | jq -r '.[0].assets[] | select(.name | test("linux|ubuntu"; "i")) | .browser_download_url' | head -n 1)
+          URL=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/Cruslan/ps3dev/releases | jq -r '.[0].assets[] | select(.name | test("linux|ubuntu"; "i")) | .browser_download_url' | head -n 1)
+          if [ -z "$URL" ]; then URL=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://api.github.com/repos/ps3dev/ps3dev/releases | jq -r '.[0].assets[] | select(.name | test("linux|ubuntu"; "i")) | .browser_download_url' | head -n 1); fi
           curl -L "$URL" -o /tmp/ps3dev.tar.gz
           sudo mkdir -p /usr/local/ps3dev
           sudo tar -xf /tmp/ps3dev.tar.gz -C /usr/local/ps3dev --strip-components=1 || sudo tar -xf /tmp/ps3dev.tar.gz -C /usr/local
