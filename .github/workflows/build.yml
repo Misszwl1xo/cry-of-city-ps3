@@ -26,11 +26,12 @@ jobs:
           git clone --depth 1 https://github.com/wargio/tiny3D.git /tmp/tiny3D
           make -C /tmp/tiny3D/lib
           MF=$(find . -maxdepth 4 -name "Makefile" | head -n 1)
-          MDIR=$(dirname "$MF")
+          export MDIR=$(dirname "$MF")
           sed -i 's/-lreality//g' "$MF"
           sed -i 's|\$(SFOXML)|\$(SFO) -f \$(SFOXML)|g' "$MF"
           python3 - << 'PY'
-          p = "'$MDIR'/source/main.c"
+          import os
+          p = os.environ["MDIR"] + "/source/main.c"
           with open(p) as f: s = f.read()
           cb = "static void sys_cb(u64 st, u64 par, void *ud){ if(st==SYSUTIL_EXIT_GAME) gameRunning=0; }\nint main("
           s = s.replace("int main(", cb, 1)
