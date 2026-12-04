@@ -30,6 +30,14 @@ jobs:
           export MDIR=$(dirname "$MF")
           sed -i 's/-lreality//g' "$MF"
           sed -i 's/-O2/-O2 -mstrict-align/g' "$MF"
+          python3 - << 'PY'
+          import os
+          p = os.environ["MDIR"] + "/source/main.c"
+          with open(p) as f: s = f.read()
+          s = s.replace("MATRIX m1 = MatrixMultiply(tr, ry);\n    MATRIX view = MatrixMultiply(m1, rx);", "MATRIX m1 = MatrixMultiply(ry, tr);\n    MATRIX view = MatrixMultiply(rx, m1);")
+          s = s.replace("tiny3d_Project2D();", "{ MATRIX id = MatrixIdentity(); tiny3d_SetMatrixModelView(&id); }\n            tiny3d_Project2D();")
+          with open(p, "w") as f: f.write(s)
+          PY
           make -C "$MDIR" cry_of_city.elf
           ppu-strip "$MDIR/cry_of_city.elf" -o "$MDIR/cry_of_city_strip.elf"
           sprxlinker "$MDIR/cry_of_city_strip.elf"
