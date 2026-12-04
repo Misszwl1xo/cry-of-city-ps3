@@ -1,1 +1,22 @@
-
+name: Build PS3HEN PKG
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build-pkg:
+    runs-on: ubuntu-latest
+    container:
+      image: ps3dev/ps3toolchain:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract ZIP & Install Tiny3D
+        run: |
+          if [ -f cry_of_city_ps3.zip ]; then unzip -o cry_of_city_ps3.zip || python3 -m zipfile -e cry_of_city_ps3.zip .; fi
+          git clone --depth 1 https://github.com/wargio/tiny3D.git /tmp/tiny3D
+          make -C /tmp/tiny3D
+      - name: Build PKG
+        run: make pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cry_of_city_ps3_pkg
+          path: cry_of_city.pkg
