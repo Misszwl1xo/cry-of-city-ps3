@@ -26,7 +26,7 @@ jobs:
           git clone --depth 1 https://github.com/wargio/tiny3D.git /tmp/tiny3D
           make -C /tmp/tiny3D/lib
           MF=$(find . -maxdepth 4 -name "Makefile" | head -n 1)
-          if [ -z "$MF" ]; then echo "ERRO: Voce ainda nao subiu o cry_of_city_ps3.zip para o repositorio!"; ls -la; exit 1; fi
+          sed -i 's/-lreality//g' "$MF"
           MDIR=$(dirname "$MF")
           make -C "$MDIR" pkg
           cp "$MDIR"/*.pkg ./cry_of_city.pkg
