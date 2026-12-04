@@ -30,7 +30,7 @@ jobs:
           sed -i 's|\$(SFOXML)|\$(SFO) -f \$(SFOXML)|g' "$MF"
           MDIR=$(dirname "$MF")
           make -C "$MDIR" pkg
-          cp "$MDIR"/*.pkg ./cry_of_city.pkg
+          if [ "$MDIR" != "." ]; then cp "$MDIR"/*.pkg ./cry_of_city.pkg; fi
       - uses: actions/upload-artifact@v4
         with:
           name: cry_of_city_ps3_pkg
