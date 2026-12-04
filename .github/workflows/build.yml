@@ -26,11 +26,19 @@ jobs:
           git clone --depth 1 https://github.com/wargio/tiny3D.git /tmp/tiny3D
           make -C /tmp/tiny3D/lib
           MF=$(find . -maxdepth 4 -name "Makefile" | head -n 1)
+          MDIR=$(dirname "$MF")
           sed -i 's/-lreality//g' "$MF"
           sed -i 's|\$(SFOXML)|\$(SFO) -f \$(SFOXML)|g' "$MF"
-          MDIR=$(dirname "$MF")
-          make -C "$MDIR" pkg
-          if [ "$MDIR" != "." ]; then cp "$MDIR"/*.pkg ./cry_of_city.pkg; fi
+          sed -i 's/tiny3d_Init(1024 \* 1024);/tiny3d_Init(TINY3D_Z16 | (2 * 1024 * 1024));/g' "$MDIR/source/main.c"
+          sed -i 's/padInfo padinfo; padData paddata;/padInfo padinfo; padData paddata; memset(\&padinfo,0,sizeof(padinfo)); memset(\&paddata,0,sizeof(paddata));/g' "$MDIR/source/main.c"
+          sed -i 's/tiny3d_UserViewport(0, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);/if (splitScreen) tiny3d_UserViewport(0, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);/g' "$MDIR/source/main.c"
+          make -C "$MDIR" cry_of_city.self
+          mkdir -p "$MDIR/pkgfiles/USRDIR"
+          make_self_npdrm "$MDIR/cry_of_city.elf" "$MDIR/pkgfiles/USRDIR/EBOOT.BIN" UP0001-COFC00001_00-CRYOFTHECITY0001
+          sfo -f "$PS3DEV/bin/sfo.xml" --title "Cry of the City" --appid "COFC00001" "$MDIR/pkgfiles/PARAM.SFO"
+          if [ -f "$PS3DEV/bin/ICON0.PNG" ]; then cp "$PS3DEV/bin/ICON0.PNG" "$MDIR/pkgfiles/ICON0.PNG"; fi
+          pkg --contentid UP0001-COFC00001_00-CRYOFTHECITY0001 "$MDIR/pkgfiles/" ./cry_of_city.pkg
+          if command -v package_finalize >/dev/null 2>&1; then package_finalize ./cry_of_city.pkg; fi
       - uses: actions/upload-artifact@v4
         with:
           name: cry_of_city_ps3_pkg
