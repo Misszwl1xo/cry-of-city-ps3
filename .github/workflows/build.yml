@@ -29,12 +29,20 @@ jobs:
           MDIR=$(dirname "$MF")
           sed -i 's/-lreality//g' "$MF"
           sed -i 's|\$(SFOXML)|\$(SFO) -f \$(SFOXML)|g' "$MF"
-          sed -i 's/tiny3d_Init(1024 \* 1024);/tiny3d_Init(TINY3D_Z16 | (2 * 1024 * 1024));/g' "$MDIR/source/main.c"
-          sed -i 's/padInfo padinfo; padData paddata;/padInfo padinfo; padData paddata; memset(\&padinfo,0,sizeof(padinfo)); memset(\&paddata,0,sizeof(paddata));/g' "$MDIR/source/main.c"
-          sed -i 's/tiny3d_UserViewport(0, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);/if (splitScreen) tiny3d_UserViewport(0, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);/g' "$MDIR/source/main.c"
+          python3 - << 'PY'
+          p = "'$MDIR'/source/main.c"
+          with open(p) as f: s = f.read()
+          cb = "static void sys_cb(u64 st, u64 par, void *ud){ if(st==SYSUTIL_EXIT_GAME) gameRunning=0; }\nint main("
+          s = s.replace("int main(", cb, 1)
+          s = s.replace("ioPadInit(7);", "sysUtilRegisterCallback(0, sys_cb, NULL);\n    ioPadInit(7);", 1)
+          s = s.replace("padInfo padinfo; padData paddata;", "padInfo padinfo; padData paddata; memset(&padinfo,0,sizeof(padinfo)); memset(&paddata,0,sizeof(paddata));", 1)
+          s = s.replace("tiny3d_UserViewport(0, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);", "/* full */")
+          s = s.replace("tiny3d_UserViewport(1, 0.0f, yOff, w / 848.0f, (h * 0.5f) / 512.0f, w / 1920.0f, (h * 0.5f) / 1080.0f);", "/* split */")
+          with open(p, "w") as f: f.write(s)
+          PY
           make -C "$MDIR" cry_of_city.self
           mkdir -p "$MDIR/pkgfiles/USRDIR"
-          make_self_npdrm "$MDIR/cry_of_city.elf" "$MDIR/pkgfiles/USRDIR/EBOOT.BIN" UP0001-COFC00001_00-CRYOFTHECITY0001
+          fself -n "$MDIR/cry_of_city.elf" "$MDIR/pkgfiles/USRDIR/EBOOT.BIN" || make_self_npdrm "$MDIR/cry_of_city.elf" "$MDIR/pkgfiles/USRDIR/EBOOT.BIN" UP0001-COFC00001_00-CRYOFTHECITY0001
           sfo -f "$PS3DEV/bin/sfo.xml" --title "Cry of the City" --appid "COFC00001" "$MDIR/pkgfiles/PARAM.SFO"
           if [ -f "$PS3DEV/bin/ICON0.PNG" ]; then cp "$PS3DEV/bin/ICON0.PNG" "$MDIR/pkgfiles/ICON0.PNG"; fi
           pkg --contentid UP0001-COFC00001_00-CRYOFTHECITY0001 "$MDIR/pkgfiles/" ./cry_of_city.pkg
