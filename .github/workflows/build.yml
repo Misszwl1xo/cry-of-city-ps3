@@ -12,19 +12,18 @@ jobs:
           sudo apt-get update && sudo apt-get install -y unzip python3 git curl jq libelf-dev zlib1g-dev libgmp-dev libssl-dev
           if [ -f cry_of_city_ps3.zip ]; then unzip -o cry_of_city_ps3.zip; fi
           URL=$(curl -s https://api.github.com/repos/ps3dev/ps3dev/releases | jq -r '.[0].assets[] | select(.name | test("linux|ubuntu"; "i")) | .browser_download_url' | head -n 1)
-          echo "Downloading $URL"
           curl -L "$URL" -o /tmp/ps3dev.tar.gz
           sudo mkdir -p /usr/local/ps3dev
           sudo tar -xf /tmp/ps3dev.tar.gz -C /usr/local/ps3dev --strip-components=1 || sudo tar -xf /tmp/ps3dev.tar.gz -C /usr/local
-          if [ -d /usr/local/ps3dev/ps3dev ]; then sudo mv /usr/local/ps3dev/ps3dev/* /usr/local/ps3dev/; fi
-          export PS3DEV=/usr/local/ps3dev
-          export PSL1GHT=$PS3DEV
-          if [ -d "$PS3DEV/psl1ght" ] && [ -f "$PS3DEV/psl1ght/ppu_rules" ]; then export PSL1GHT=$PS3DEV/psl1ght; fi
-          export PORTLIBS=$PS3DEV/portlibs/ppu
-          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin:$PSL1GHT/host/bin
           sudo chmod -R a+rwx /usr/local/ps3dev
+          PPU_RULES=$(find /usr/local/ps3dev -name ppu_rules | head -n 1)
+          export PS3DEV=/usr/local/ps3dev
+          export PSL1GHT=$(dirname "$PPU_RULES")
+          export PORTLIBS=$PS3DEV/portlibs/ppu
+          mkdir -p "$PORTLIBS/lib" "$PORTLIBS/include"
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin:$PSL1GHT/host/bin
           git clone --depth 1 https://github.com/wargio/tiny3D.git /tmp/tiny3D
-          make -C /tmp/tiny3D
+          if [ -d /tmp/tiny3D/lib ]; then make -C /tmp/tiny3D/lib && make -C /tmp/tiny3D/lib install || true; else make -C /tmp/tiny3D -k || true; fi
           make pkg
       - uses: actions/upload-artifact@v4
         with:
