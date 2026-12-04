@@ -7,10 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install PS3DEV & Tiny3D
+      - name: Build Cry of the City PKG
         run: |
           sudo apt-get update && sudo apt-get install -y unzip python3 git curl jq libelf-dev zlib1g-dev libgmp-dev libssl-dev
-          if [ -f cry_of_city_ps3.zip ]; then unzip -o cry_of_city_ps3.zip; fi
+          ZIPFILE=$(find . -maxdepth 3 -name "*.zip" | head -n 1)
+          if [ -n "$ZIPFILE" ]; then unzip -o "$ZIPFILE"; fi
           URL=$(curl -s https://api.github.com/repos/ps3dev/ps3dev/releases | jq -r '.[0].assets[] | select(.name | test("linux|ubuntu"; "i")) | .browser_download_url' | head -n 1)
           curl -L "$URL" -o /tmp/ps3dev.tar.gz
           sudo mkdir -p /usr/local/ps3dev
@@ -23,8 +24,12 @@ jobs:
           mkdir -p "$PORTLIBS/lib" "$PORTLIBS/include"
           export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin:$PSL1GHT/host/bin
           git clone --depth 1 https://github.com/wargio/tiny3D.git /tmp/tiny3D
-          if [ -d /tmp/tiny3D/lib ]; then make -C /tmp/tiny3D/lib && make -C /tmp/tiny3D/lib install || true; else make -C /tmp/tiny3D -k || true; fi
-          make pkg
+          make -C /tmp/tiny3D/lib
+          MF=$(find . -maxdepth 4 -name "Makefile" | head -n 1)
+          if [ -z "$MF" ]; then echo "ERRO: Voce ainda nao subiu o cry_of_city_ps3.zip para o repositorio!"; ls -la; exit 1; fi
+          MDIR=$(dirname "$MF")
+          make -C "$MDIR" pkg
+          cp "$MDIR"/*.pkg ./cry_of_city.pkg
       - uses: actions/upload-artifact@v4
         with:
           name: cry_of_city_ps3_pkg
