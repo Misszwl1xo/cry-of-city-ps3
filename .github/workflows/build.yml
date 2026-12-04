@@ -43,7 +43,7 @@ jobs:
           PY
           make -C "$MDIR" cry_of_city.self
           mkdir -p "$MDIR/pkgfiles/USRDIR"
-          fself -n "$MDIR/cry_of_city.elf" "$MDIR/pkgfiles/USRDIR/EBOOT.BIN" || make_self_npdrm "$MDIR/cry_of_city.elf" "$MDIR/pkgfiles/USRDIR/EBOOT.BIN" UP0001-COFC00001_00-CRYOFTHECITY0001
+          make_self_npdrm "$MDIR/cry_of_city.elf" "$MDIR/pkgfiles/USRDIR/EBOOT.BIN" UP0001-COFC00001_00-CRYOFTHECITY0001
           sfo -f "$PS3DEV/bin/sfo.xml" --title "Cry of the City" --appid "COFC00001" "$MDIR/pkgfiles/PARAM.SFO"
           if [ -f "$PS3DEV/bin/ICON0.PNG" ]; then cp "$PS3DEV/bin/ICON0.PNG" "$MDIR/pkgfiles/ICON0.PNG"; fi
           pkg --contentid UP0001-COFC00001_00-CRYOFTHECITY0001 "$MDIR/pkgfiles/" ./cry_of_city.pkg
